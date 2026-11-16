@@ -10,7 +10,161 @@ export type SectorId =
 
 export type ComplianceStatus = 'PASS' | 'FLAGGED' | 'FAIL';
 
-export type ReviewDecision = 'PENDING' | 'APPROVED' | 'AMENDED' | 'ESCALATED_COUNSEL' | 'NOT_REQUIRED';
+export type ReviewDecision =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'AMENDED'
+  | 'ESCALATED_COUNSEL'
+  | 'REJECTED'
+  | 'NOT_REQUIRED';
+
+export type InquiryStatus = 'NEW' | 'CONTACTED' | 'PROVISIONING' | 'SCHEDULED';
+
+export interface InquiryRecord {
+  inquiryId: string;
+  name: string;
+  email: string;
+  interestType: string;
+  sectorFocus: string;
+  notes: string;
+  submittedAtUtc: string;
+  status: InquiryStatus;
+  operatorNotes?: string;
+  updatedAtUtc?: string;
+}
+
+export type RouterDeviceStatus = 'ONLINE' | 'QUARANTINED';
+
+export interface RouterDeviceCommandLog {
+  id: string;
+  timestampUtc: string;
+  command: string;
+  actor: string;
+  summary: string;
+  auditTaskId?: string;
+}
+
+export interface RouterDeviceCatalogItem {
+  id: string;
+  name: string;
+  deviceType: string;
+  matterCluster: string;
+  clusterHex: string;
+  sectorId: SectorId;
+  assignedAgent: string;
+  vlanZone: string;
+  localPolicy: string;
+  defaultStateLabel: string;
+  primaryCommandId: string;
+  primaryCommandLabel: string;
+  sampleEventLabel: string;
+  sampleEventOutcome: string;
+}
+
+export interface RouterDeviceNode extends RouterDeviceCatalogItem {
+  nodeIdHex: string;
+  status: RouterDeviceStatus;
+  vlanIsolated: boolean;
+  commissionedAtUtc: string;
+  lastTelemetry: string;
+  commandLog: RouterDeviceCommandLog[];
+}
+
+export interface AuditChainVerification {
+  valid: boolean;
+  checkedCount: number;
+  headHash: string | null;
+  brokenTaskId?: string;
+  verifiedAtUtc: string;
+}
+
+export const MATTER_DEVICE_CATALOG: RouterDeviceCatalogItem[] = [
+  {
+    id: 'sim-lock',
+    name: 'Front Entry Smart Lock',
+    deviceType: 'Door Lock',
+    matterCluster: 'Door Lock Cluster',
+    clusterHex: '0x0101',
+    sectorId: 'smart_home',
+    assignedAgent: 'ARK-Retail · ARK-Nexus',
+    vlanZone: 'VLAN-10 (Entry Access)',
+    localPolicy: 'Single-use courier PINs only; biometric homeowner override stays local.',
+    defaultStateLabel: 'Locked · Parcel Bay Armed',
+    primaryCommandId: 'issue_courier_pin',
+    primaryCommandLabel: 'Issue 90s Courier PIN',
+    sampleEventLabel: 'Simulate Courier Arrival',
+    sampleEventOutcome:
+      'ARK-Retail matched active order token #RT-4821. AI Router issued a 90-second single-use parcel locker code and re-locked automatically.',
+  },
+  {
+    id: 'sim-thermostat',
+    name: 'Main Living Thermostat',
+    deviceType: 'Thermostat',
+    matterCluster: 'Thermostat & Energy',
+    clusterHex: '0x0201',
+    sectorId: 'smart_home',
+    assignedAgent: 'ARK-Nexus · ARK-Voyage',
+    vlanZone: 'VLAN-20 (Climate)',
+    localPolicy: 'Room presence telemetry never leaves the AI Router; tariff syncs locally.',
+    defaultStateLabel: '70°F · Balanced Comfort',
+    primaryCommandId: 'set_eco_setback',
+    primaryCommandLabel: 'Activate 64°F Eco Setback',
+    sampleEventLabel: 'Simulate Travel Away Mode',
+    sampleEventOutcome:
+      'ARK-Voyage signaled departure window. AI Router shifted HVAC to 64°F eco-setback locally with zero cloud location tracking.',
+  },
+  {
+    id: 'sim-pantry',
+    name: 'Cold-Chain Pantry Sensor',
+    deviceType: 'Temperature Sensor',
+    matterCluster: 'Temp Measurement',
+    clusterHex: '0x0402',
+    sectorId: 'grocery',
+    assignedAgent: 'ARK-Plate · ARK-Stock',
+    vlanZone: 'VLAN-30 (Kitchen)',
+    localPolicy: 'Anonymizes household food inventory before drafting restock baskets.',
+    defaultStateLabel: '37.4°F · Nominal Chiller',
+    primaryCommandId: 'run_cold_chain_check',
+    primaryCommandLabel: 'Run Lot Recall & Freshness Scan',
+    sampleEventLabel: 'Simulate Freshness Alert',
+    sampleEventOutcome:
+      'Sensor reported 43°F drift in chiller drawer. ARK-Plate flagged batch #FP-9921 locally and drafted a replacement item inside your budget cap.',
+  },
+  {
+    id: 'sim-evse',
+    name: 'Garage EV Wallbox',
+    deviceType: 'EV Charger',
+    matterCluster: 'EVSE Energy Mgmt',
+    clusterHex: '0x0099',
+    sectorId: 'transportation',
+    assignedAgent: 'ARK-Transit · ARK-Nexus',
+    vlanZone: 'VLAN-40 (Mobility)',
+    localPolicy: 'Balances utility off-peak pricing and breaker load inside the home.',
+    defaultStateLabel: 'Standby · 240V Off-Peak Ready',
+    primaryCommandId: 'schedule_offpeak_ev',
+    primaryCommandLabel: 'Schedule Off-Peak 9.6 kW Window',
+    sampleEventLabel: 'Simulate Morning Dispatch',
+    sampleEventOutcome:
+      'ARK-Transit verified 7:30 AM trip schedule. AI Router scheduled 9.6 kW off-peak charging from 1:00 AM–5:00 AM without tripping main panel limits.',
+  },
+  {
+    id: 'sim-vitals',
+    name: 'Wellness & Air Bridge',
+    deviceType: 'Health & Air Sensor',
+    matterCluster: 'Air Quality & Vitals',
+    clusterHex: '0x005B',
+    sectorId: 'healthcare',
+    assignedAgent: 'ARK-Pulse · ARK-Nexus',
+    vlanZone: 'VLAN-50 (HIPAA Enclave)',
+    localPolicy: 'Raw vitals encrypted at rest on router; shares minimum-necessary summary only.',
+    defaultStateLabel: 'AQI 14 · HIPAA Enclave Sealed',
+    primaryCommandId: 'export_hipaa_summary',
+    primaryCommandLabel: 'Export De-Identified Visit Summary',
+    sampleEventLabel: 'Simulate Telehealth Visit',
+    sampleEventOutcome:
+      'ARK-Pulse verified clinician NPI & BAA status, then exported a de-identified 7-day trend summary while keeping raw logs inside the router.',
+  },
+];
 
 export interface ServiceOfferingItem {
   id: string;
@@ -95,6 +249,7 @@ export interface AuditRecord {
   confidenceLevel: string;
   operationalSummary: string;
   auditLogRef: string;
+  prevHash?: string;
   sha256Hash: string;
   yamlOutput: string;
   reviewDecision: ReviewDecision;

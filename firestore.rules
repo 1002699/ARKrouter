@@ -1,0 +1,237 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alexander.kagy.25@cnu.edu';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(ownerUid) {
+      return isVerifiedUser() && request.auth.uid == ownerUid;
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRouterInquiry(data) {
+      return data.keys().hasAll([
+          'inquiryId', 'ownerUid', 'name', 'email', 'interestType',
+          'sectorFocus', 'notes', 'status', 'submittedAtUtc', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inquiryId', 'ownerUid', 'name', 'email', 'interestType',
+          'sectorFocus', 'notes', 'status', 'operatorNotes', 'submittedAtUtc',
+          'updatedAtUtc', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.inquiryId) && data.inquiryId.size() >= 4 && data.inquiryId.size() <= 64
+        && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.interestType is string && data.interestType.size() >= 2 && data.interestType.size() <= 120
+        && data.sectorFocus is string && data.sectorFocus.size() >= 2 && data.sectorFocus.size() <= 140
+        && data.notes is string && data.notes.size() <= 2000
+        && data.status in ['NEW', 'CONTACTED', 'PROVISIONING', 'SCHEDULED']
+        && (!('operatorNotes' in data) || (data.operatorNotes is string && data.operatorNotes.size() <= 2000))
+        && data.submittedAtUtc is string && data.submittedAtUtc.size() >= 10 && data.submittedAtUtc.size() <= 40
+        && (!('updatedAtUtc' in data) || (data.updatedAtUtc is string && data.updatedAtUtc.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatterNode(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'nodeIdHex', 'name', 'deviceType', 'matterCluster',
+          'clusterHex', 'sectorId', 'assignedAgent', 'vlanZone', 'vlanIsolated',
+          'status', 'lastTelemetry', 'localPolicy', 'commissionedAtUtc', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'nodeIdHex', 'name', 'deviceType', 'matterCluster',
+          'clusterHex', 'sectorId', 'assignedAgent', 'vlanZone', 'vlanIsolated',
+          'status', 'lastTelemetry', 'localPolicy', 'commissionedAtUtc', 'lastEventSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id.size() >= 2 && data.id.size() <= 64
+        && isValidId(data.ownerUid)
+        && data.nodeIdHex is string && data.nodeIdHex.size() >= 3 && data.nodeIdHex.size() <= 16
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.deviceType is string && data.deviceType.size() >= 2 && data.deviceType.size() <= 80
+        && data.matterCluster is string && data.matterCluster.size() >= 2 && data.matterCluster.size() <= 100
+        && data.clusterHex is string && data.clusterHex.size() >= 3 && data.clusterHex.size() <= 16
+        && data.sectorId is string && data.sectorId.size() >= 2 && data.sectorId.size() <= 40
+        && data.assignedAgent is string && data.assignedAgent.size() >= 2 && data.assignedAgent.size() <= 80
+        && data.vlanZone is string && data.vlanZone.size() >= 2 && data.vlanZone.size() <= 80
+        && data.vlanIsolated is bool
+        && data.status in ['ONLINE', 'QUARANTINED']
+        && data.lastTelemetry is string && data.lastTelemetry.size() >= 1 && data.lastTelemetry.size() <= 240
+        && data.localPolicy is string && data.localPolicy.size() >= 2 && data.localPolicy.size() <= 400
+        && data.commissionedAtUtc is string && data.commissionedAtUtc.size() >= 4 && data.commissionedAtUtc.size() <= 40
+        && (!('lastEventSummary' in data) || (data.lastEventSummary is string && data.lastEventSummary.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditEntry(data) {
+      return data.keys().hasAll([
+          'taskId', 'ownerUid', 'timestampUtc', 'sectorId', 'sectorLabel', 'codename',
+          'prompt', 'complianceStatus', 'operationalSummary', 'reviewDecision',
+          'sha256Hash', 'auditLogRef', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'taskId', 'ownerUid', 'timestampUtc', 'sectorId', 'sectorLabel', 'codename',
+          'prompt', 'complianceStatus', 'operationalSummary', 'reviewDecision',
+          'reviewedBy', 'reviewNotes', 'sha256Hash', 'auditLogRef', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.taskId) && data.taskId.size() >= 4 && data.taskId.size() <= 64
+        && isValidId(data.ownerUid)
+        && data.timestampUtc is string && data.timestampUtc.size() >= 10 && data.timestampUtc.size() <= 40
+        && data.sectorId is string && data.sectorId.size() >= 2 && data.sectorId.size() <= 40
+        && data.sectorLabel is string && data.sectorLabel.size() >= 2 && data.sectorLabel.size() <= 120
+        && data.codename is string && data.codename.size() >= 2 && data.codename.size() <= 40
+        && data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 4000
+        && data.complianceStatus in ['PASS', 'FLAGGED', 'FAIL']
+        && data.operationalSummary is string && data.operationalSummary.size() >= 2 && data.operationalSummary.size() <= 4000
+        && data.reviewDecision in ['PENDING', 'APPROVED', 'AMENDED', 'ESCALATED_COUNSEL', 'REJECTED', 'NOT_REQUIRED']
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 140))
+        && (!('reviewNotes' in data) || (data.reviewNotes is string && data.reviewNotes.size() <= 2000))
+        && data.sha256Hash is string && data.sha256Hash.size() >= 16 && data.sha256Hash.size() <= 128
+        && data.auditLogRef is string && data.auditLogRef.size() >= 10 && data.auditLogRef.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User Profiles (strict PII owner/admin isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidUserProfile(incoming(), userId)
+        && request.auth.uid == userId
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Router Inquiries & Early Access Form Submissions
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (isAdmin() || isOwner(existing().ownerUid));
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidRouterInquiry(incoming())
+        && incoming().inquiryId == inquiryId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'NEW'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidRouterInquiry(incoming())
+        && incoming().inquiryId == existing().inquiryId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'operatorNotes', 'updatedAtUtc', 'updatedAt'])) ||
+          (isOwner(existing().ownerUid) && existing().status == 'NEW' && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'sectorFocus', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // Commissioned Matter 1.3 Devices
+    match /router_nodes/{nodeId} {
+      allow get: if isValidId(nodeId) && (isAdmin() || isOwner(existing().ownerUid));
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(nodeId)
+        && isVerifiedUser()
+        && isValidMatterNode(incoming())
+        && incoming().id == nodeId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(nodeId)
+        && isVerifiedUser()
+        && isValidMatterNode(incoming())
+        && (isAdmin() || isOwner(existing().ownerUid))
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'vlanIsolated', 'lastTelemetry', 'lastEventSummary', 'updatedAt']);
+      allow delete: if isValidId(nodeId) && (isAdmin() || isOwner(existing().ownerUid));
+    }
+
+    // Governed Audit & Workflow Executions
+    match /audit_entries/{taskId} {
+      allow get: if isValidId(taskId) && (isAdmin() || isOwner(existing().ownerUid));
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(taskId)
+        && isVerifiedUser()
+        && isValidAuditEntry(incoming())
+        && incoming().taskId == taskId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(taskId)
+        && isVerifiedUser()
+        && isValidAuditEntry(incoming())
+        && (isAdmin() || isOwner(existing().ownerUid))
+        && existing().reviewDecision == 'PENDING'
+        && incoming().taskId == existing().taskId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['reviewDecision', 'reviewedBy', 'reviewNotes', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

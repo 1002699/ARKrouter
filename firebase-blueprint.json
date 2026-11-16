@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Verified operator or customer account linked to ARK Innovative.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "RouterInquiry": {
+      "title": "RouterInquiry",
+      "description": "Early access router reservation and partner onboarding intake record.",
+      "type": "object",
+      "properties": {
+        "inquiryId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "interestType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "sectorFocus": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NEW", "CONTACTED", "PROVISIONING", "SCHEDULED"],
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "operatorNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "submittedAtUtc": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "updatedAtUtc": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "inquiryId",
+        "ownerUid",
+        "name",
+        "email",
+        "interestType",
+        "sectorFocus",
+        "notes",
+        "status",
+        "submittedAtUtc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatterNodeRecord": {
+      "title": "MatterNodeRecord",
+      "description": "Commissioned Matter 1.3 edge hardware node registered on an ARK-Nexus router.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nodeIdHex": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "deviceType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "matterCluster": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "clusterHex": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16
+        },
+        "sectorId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "assignedAgent": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vlanZone": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vlanIsolated": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ONLINE", "QUARANTINED"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "lastTelemetry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "localPolicy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "commissionedAtUtc": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "lastEventSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "nodeIdHex",
+        "name",
+        "deviceType",
+        "matterCluster",
+        "clusterHex",
+        "sectorId",
+        "assignedAgent",
+        "vlanZone",
+        "vlanIsolated",
+        "status",
+        "lastTelemetry",
+        "localPolicy",
+        "commissionedAtUtc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditEntry": {
+      "title": "AuditEntry",
+      "description": "Cryptographic audit execution & human-in-the-loop governance sign-off record.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestampUtc": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "sectorId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "sectorLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "codename": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "complianceStatus": {
+          "type": "string",
+          "enum": ["PASS", "FLAGGED", "FAIL"],
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "operationalSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 4000
+        },
+        "reviewDecision": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "AMENDED", "ESCALATED_COUNSEL", "REJECTED", "NOT_REQUIRED"],
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "reviewNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "sha256Hash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "auditLogRef": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "taskId",
+        "ownerUid",
+        "timestampUtc",
+        "sectorId",
+        "sectorLabel",
+        "codename",
+        "prompt",
+        "complianceStatus",
+        "operationalSummary",
+        "reviewDecision",
+        "sha256Hash",
+        "auditLogRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Verified customer and operator user profiles keyed by Firebase Auth UID."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/RouterInquiry" },
+      "description": "Early access ARK AI Router reservation and partnership inquiries submitted by users."
+    },
+    "/router_nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/MatterNodeRecord" },
+      "description": "Commissioned Matter 1.3 device configurations and VLAN policies per user fabric."
+    },
+    "/audit_entries/{taskId}": {
+      "schema": { "$ref": "#/entities/AuditEntry" },
+      "description": "Governed AI workflow executions and human review dispositions."
+    }
+  }
+}

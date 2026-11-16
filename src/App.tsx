@@ -71,12 +71,6 @@ export default function App() {
 
           <nav className="hidden md:flex items-center gap-8 text-xs font-medium tracking-[0.04em] text-[#555555]">
             <a
-              href="#who-we-are"
-              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
-            >
-              Overview
-            </a>
-            <a
               href="#goods-and-services"
               className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
             >
@@ -100,6 +94,13 @@ export default function App() {
             >
               Governance
             </a>
+            <button
+              type="button"
+              onClick={() => setViewMode('console')}
+              className="hover:text-[#111111] transition-colors whitespace-nowrap shrink-0"
+            >
+              Console
+            </button>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -123,13 +124,6 @@ export default function App() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-black/[0.08] bg-white px-4 py-4 space-y-2">
             <a
-              href="#who-we-are"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-[#111111]"
-            >
-              Overview
-            </a>
-            <a
               href="#goods-and-services"
               onClick={() => setMobileMenuOpen(false)}
               className="block py-2 text-sm font-medium text-[#111111]"
@@ -157,6 +151,16 @@ export default function App() {
             >
               Governance
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setViewMode('console');
+              }}
+              className="block w-full text-left py-2 text-sm font-medium text-[#111111]"
+            >
+              Console
+            </button>
             <a
               href="#early-access"
               onClick={() => setMobileMenuOpen(false)}
@@ -205,10 +209,10 @@ export default function App() {
                   Explore Services
                 </a>
                 <a
-                  href="#ai-router"
+                  href="#router-3d-viewer"
                   className="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-medium text-[#111111] bg-white border border-black/15 hover:border-[#111111] rounded-full transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>Meet the AI Router</span>
+                  <span>Inspect 3D AI Router</span>
                   <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
@@ -373,10 +377,10 @@ export default function App() {
                     </p>
                   </div>
                   <a
-                    href="#ai-router"
+                    href="#router-3d-viewer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-[#111111] hover:underline"
                   >
-                    <span>Inspect the AI Router</span>
+                    <span>Inspect the 3D AI Router</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </a>
                 </motion.div>

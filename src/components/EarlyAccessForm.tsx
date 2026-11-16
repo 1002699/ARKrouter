@@ -1,20 +1,31 @@
-import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { SECTOR_REGISTRY } from '../data/arkRegistry';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, LogIn, UserCheck } from 'lucide-react';
+import { InquiryRecord, SECTOR_REGISTRY } from '../data/arkRegistry';
+import { useAuth } from '../contexts/AuthContext';
+import { saveInquiryToFirestore } from '../lib/arkFirestore';
 
 export const EarlyAccessForm: React.FC = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const { user, signingIn, signInWithGoogle } = useAuth();
+  const [name, setName] = useState(user?.displayName ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
   const [interestType, setInterestType] = useState('Home AI Router Pilot');
   const [sectorFocus, setSectorFocus] = useState('All 8 Sectors');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
-    inquiryId: string;
-    submittedAtUtc: string;
-    email: string;
+    inquiry: InquiryRecord;
+    syncedToAccount: boolean;
   } | null>(null);
+
+  useEffect(() => {
+    if (user?.displayName && !name.trim()) {
+      setName(user.displayName);
+    }
+    if (user?.email && !email.trim()) {
+      setEmail(user.email);
+    }
+  }, [user, name, email]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,18 +57,48 @@ export const EarlyAccessForm: React.FC = () => {
       if (!res.ok) {
         throw new Error(data.error || 'Submission failed.');
       }
-      setConfirmation({
-        inquiryId: data.inquiry.inquiryId,
-        submittedAtUtc: data.inquiry.submittedAtUtc,
-        email: data.inquiry.email,
-      });
-      setName('');
-      setEmail('');
+
+      const inquiry = data.inquiry as InquiryRecord;
+      let syncedToAccount = false;
+
+      if (user && user.emailVerified) {
+        try {
+          await saveInquiryToFirestore(user.uid, inquiry);
+          syncedToAccount = true;
+        } catch (fireErr) {
+          console.error('Unable to sync inquiry to Firestore:', fireErr);
+        }
+      }
+
+      setConfirmation({ inquiry, syncedToAccount });
+      setName(user?.displayName ?? '');
+      setEmail(user?.email ?? '');
       setNotes('');
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to submit request.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSignInAndPrefill = async () => {
+    const signedUser = await signInWithGoogle();
+    if (signedUser) {
+      if (!name.trim() && signedUser.displayName) setName(signedUser.displayName);
+      if (!email.trim() && signedUser.email) setEmail(signedUser.email);
+    }
+  };
+
+  const handleSyncPendingInquiry = async () => {
+    if (!confirmation) return;
+    const signedUser = await signInWithGoogle();
+    if (signedUser && signedUser.emailVerified) {
+      try {
+        await saveInquiryToFirestore(signedUser.uid, confirmation.inquiry);
+        setConfirmation((prev) => (prev ? { ...prev, syncedToAccount: true } : prev));
+      } catch (err) {
+        console.error('Failed saving pending inquiry to account:', err);
+      }
     }
   };
 
@@ -79,27 +120,71 @@ export const EarlyAccessForm: React.FC = () => {
 
         <div className="rounded-3xl bg-[#F5F5F7] border border-black/[0.06] p-6 sm:p-10">
           {confirmation ? (
-            <div className="py-8 text-center space-y-4">
+            <div className="py-8 text-center space-y-5">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-medium text-[#111111]">
-                Reservation Logged ({confirmation.inquiryId})
-              </h3>
-              <p className="text-sm text-[#555555] max-w-md mx-auto leading-relaxed">
-                Recorded for <span className="font-semibold text-[#111111]">{confirmation.email}</span> at{' '}
-                <span className="font-mono text-xs">{confirmation.submittedAtUtc}</span>. Our onboarding team will follow up shortly.
-              </p>
-              <button
-                type="button"
-                onClick={() => setConfirmation(null)}
-                className="px-5 py-2.5 text-xs font-medium text-[#111111] bg-white border border-black/15 hover:border-[#111111] rounded-full transition-colors"
-              >
-                Submit Another Request
-              </button>
+              <div className="space-y-2">
+                <h3 className="text-2xl font-medium text-[#111111]">
+                  Reservation Logged ({confirmation.inquiry.inquiryId})
+                </h3>
+                <p className="text-sm text-[#555555] max-w-md mx-auto leading-relaxed">
+                  Recorded for{' '}
+                  <span className="font-semibold text-[#111111]">{confirmation.inquiry.email}</span> at{' '}
+                  <span className="font-mono text-xs">{confirmation.inquiry.submittedAtUtc}</span>. Our onboarding team will follow up shortly.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {!confirmation.syncedToAccount && !user && (
+                  <button
+                    type="button"
+                    disabled={signingIn}
+                    onClick={handleSyncPendingInquiry}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-[#111111] hover:bg-[#2A2A2A] rounded-full transition-colors disabled:opacity-60"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    {signingIn ? 'Connecting...' : 'Sign in with Google to Link Reservation'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setConfirmation(null)}
+                  className="px-5 py-2.5 text-xs font-medium text-[#111111] bg-white border border-black/15 hover:border-[#111111] rounded-full transition-colors"
+                >
+                  Submit Another Request
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Optional Google Account Link Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.08]">
+                {user ? (
+                  <div className="inline-flex items-center gap-2 text-xs text-[#111111]">
+                    <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>
+                      Signed in as <strong className="font-medium">{user.email}</strong>
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-[#555555]">
+                    Sign in with Google to link your router reservation to your ARK account.
+                  </span>
+                )}
+                {!user && (
+                  <button
+                    type="button"
+                    disabled={signingIn}
+                    onClick={handleSignInAndPrefill}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-[#111111] bg-white border border-black/15 hover:border-[#111111] rounded-full transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    {signingIn ? 'Signing in...' : 'Sign in with Google'}
+                  </button>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="ark-contact-name" className="block text-xs font-medium text-[#111111] mb-1.5">

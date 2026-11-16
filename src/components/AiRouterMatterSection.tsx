@@ -21,6 +21,7 @@ import {
 } from './AppleMotion';
 import { MATTER_ROUTER_NODES } from '../data/arkRegistry';
 import { MatterDeviceSimulator } from './MatterDeviceSimulator';
+import { Router3DShowcaseSection } from './Router3DShowcaseSection';
 
 const NODE_ICONS: Record<string, React.ReactNode> = {
   'ai-router-core': <Router className="w-5 h-5" />,
@@ -60,22 +61,21 @@ export const AiRouterMatterSection: React.FC = () => {
           <p className="text-lg text-white/65 leading-relaxed">
             A traditional router moves packets blindly while dozens of cloud apps track your home. The ARK AI Router—engineered with everything manufactured in India—runs Matter natively so appliances, chargers, locks, and health sensors stay private, fast, and coordinated.
           </p>
-          <div className="pt-1 flex justify-center">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => setShowSimulator((prev) => !prev)}
               aria-expanded={showSimulator}
-              className={`inline-flex items-center gap-2 px-6 py-2.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
-                showSimulator
-                  ? 'bg-white text-[#111111] hover:bg-white/90'
-                  : 'bg-white text-[#111111] hover:bg-white/90'
-              }`}
+              className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-medium rounded-full bg-white text-[#111111] hover:bg-white/90 transition-colors whitespace-nowrap shrink-0"
             >
               <Radio className="w-3.5 h-3.5" />
               {showSimulator ? 'Hide Device Simulator' : 'Open Device Simulator'}
             </button>
           </div>
         </motion.div>
+
+        {/* Interactive 3D Hardware Showcase Viewport */}
+        <Router3DShowcaseSection />
 
         {showSimulator && <MatterDeviceSimulator />}
 
