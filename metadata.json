@@ -2,5 +2,7 @@
   "name": "ARK Innovative — Enterprise Legal & Operational AI Platform",
   "description": "Multi-sector autonomous operational, compliance, and transactional workflow platform with immutable audit logging and human-in-the-loop legal governance.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -144,13 +144,13 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             <div className="text-center max-w-4xl mx-auto space-y-6">
               <p className="text-sm font-semibold text-[#0071E3]">
-                ARK AI Router · Matter 1.3 · 8 Autonomous Sectors
+                For humans, work done by humans · Matter 1.3 · 8 Sectors
               </p>
               <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-[-0.035em] leading-[1.05] text-[#1D1D1F] [text-wrap:balance]">
                 One AI router at home. Everything connected.
               </h1>
               <p className="text-lg sm:text-xl text-[#6E6E73] leading-relaxed max-w-2xl mx-auto">
-                ARK Innovative connects transportation, food delivery, grocery, retail, travel, smart home, banking, and telehealth over Matter—running on an intelligent AI router that replaces your traditional home Wi-Fi box.
+                Built for humans, work done by humans. ARK Innovative connects transportation, food delivery, grocery, retail, travel, smart home, banking, and telehealth over Matter—running on an intelligent AI router that replaces your traditional home Wi-Fi box.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
@@ -238,10 +238,10 @@ export default function App() {
                 Who We Are &amp; What We Do
               </p>
               <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#1D1D1F] [text-wrap:balance]">
-                Designed to work together. Built for real life.
+                Designed for humans, work done by humans.
               </h2>
               <p className="text-lg text-[#6E6E73] leading-relaxed">
-                ARK Innovative replaces fragmented apps and cloud silos with one unified operating layer—connecting startup hardware over Matter and running it through specialized, human-governed AI agents.
+                ARK Innovative replaces fragmented apps and cloud silos with one unified operating layer—engineered by people, governed by licensed human oversight, and connected over Matter to serve everyday life.
               </p>
             </div>
 
@@ -371,7 +371,7 @@ export default function App() {
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6E6E73]">
             <div className="font-semibold text-[#1D1D1F]">
-              ARK Innovative
+              ARK Innovative · For humans, work done by humans
             </div>
             <div className="flex flex-wrap items-center gap-6">
               <a href="#who-we-are" className="hover:text-[#1D1D1F]">
