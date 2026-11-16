@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Car,
   Check,
   HeartPulse,
   KeyRound,
   Lock,
+  Radio,
   Refrigerator,
   Router,
   Thermometer,
   Wifi,
   X,
 } from 'lucide-react';
+import {
+  bentoContainerVariants,
+  bentoItemVariants,
+  bentoViewport,
+  sectionHeaderVariants,
+} from './AppleMotion';
 import { MATTER_ROUTER_NODES } from '../data/arkRegistry';
+import { MatterDeviceSimulator } from './MatterDeviceSimulator';
 
 const NODE_ICONS: Record<string, React.ReactNode> = {
   'ai-router-core': <Router className="w-5 h-5" />,
@@ -24,37 +33,71 @@ const NODE_ICONS: Record<string, React.ReactNode> = {
 
 export const AiRouterMatterSection: React.FC = () => {
   const [selectedNodeId, setSelectedNodeId] = useState<string>(MATTER_ROUTER_NODES[0].id);
+  const [showSimulator, setShowSimulator] = useState<boolean>(false);
 
   const activeNode =
     MATTER_ROUTER_NODES.find((n) => n.id === selectedNodeId) ?? MATTER_ROUTER_NODES[0];
   const satelliteNodes = MATTER_ROUTER_NODES.filter((n) => n.id !== 'ai-router-core');
 
   return (
-    <section id="ai-router" className="py-24 lg:py-32 bg-black text-white">
+    <section id="ai-router" className="py-24 lg:py-32 bg-[#111111] text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Centered Apple Hardware Chapter Headline */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <p className="text-xs font-semibold text-[#2997FF] tracking-wide">
-            ARK AI Router &amp; Matter
+        {/* Centered Architectural Hardware Chapter Headline */}
+        <motion.div
+          variants={sectionHeaderVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={bentoViewport}
+          className="text-center max-w-3xl mx-auto space-y-5"
+        >
+          <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-white/65">
+            ARK AI Router &amp; Matter · Everything Manufactured in India
           </p>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] text-white [text-wrap:balance]">
+          <div className="w-12 h-px bg-white/25 mx-auto" aria-hidden="true" />
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.015em] text-white [text-wrap:balance]">
             Not just Wi-Fi. Your home&rsquo;s local AI brain.
           </h2>
-          <p className="text-lg text-[#A1A1A6] leading-relaxed">
-            A traditional router moves packets blindly while dozens of cloud apps track your home. The ARK AI Router replaces it—running Matter natively so appliances, chargers, locks, and health sensors stay private, fast, and coordinated.
+          <p className="text-lg text-white/65 leading-relaxed">
+            A traditional router moves packets blindly while dozens of cloud apps track your home. The ARK AI Router—engineered with everything manufactured in India—runs Matter natively so appliances, chargers, locks, and health sensors stay private, fast, and coordinated.
           </p>
-        </div>
+          <div className="pt-1 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowSimulator((prev) => !prev)}
+              aria-expanded={showSimulator}
+              className={`inline-flex items-center gap-2 px-6 py-2.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                showSimulator
+                  ? 'bg-white text-[#111111] hover:bg-white/90'
+                  : 'bg-white text-[#111111] hover:bg-white/90'
+              }`}
+            >
+              <Radio className="w-3.5 h-3.5" />
+              {showSimulator ? 'Hide Device Simulator' : 'Open Device Simulator'}
+            </button>
+          </div>
+        </motion.div>
+
+        {showSimulator && <MatterDeviceSimulator />}
 
         {/* Interactive Dark Hardware Topology + Detail Reader */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <motion.div
+          variants={bentoContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={bentoViewport}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
+        >
           {/* Left: Interactive Topology */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#1D1D1F] border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <motion.div
+            variants={bentoItemVariants}
+            className="lg:col-span-7 rounded-3xl bg-[#1A1A1A] border border-white/[0.12] p-6 sm:p-8 flex flex-col justify-between gap-6"
+          >
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs font-medium text-[#A1A1A6]">
+              <span className="text-xs font-medium text-white/60">
                 Click any Matter node to inspect
               </span>
-              <span className="text-xs font-mono text-[#2997FF]">
-                Matter 1.3 · Thread Border Router
+              <span className="text-xs font-mono text-white/75">
+                Matter 1.3 · Manufactured in India
               </span>
             </div>
 
@@ -64,26 +107,42 @@ export const AiRouterMatterSection: React.FC = () => {
               onClick={() => setSelectedNodeId('ai-router-core')}
               className={`w-full text-left p-5 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-4 ${
                 activeNode.id === 'ai-router-core'
-                  ? 'bg-[#0071E3] border-[#0071E3] text-white'
-                  : 'bg-black/40 border-white/10 text-white hover:border-white/25'
+                  ? 'bg-white border-white text-[#111111]'
+                  : 'bg-[#111111] border-white/[0.12] text-white hover:border-white/30'
               }`}
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
+                <div
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                    activeNode.id === 'ai-router-core'
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-white/10 text-white'
+                  }`}
+                >
                   <Router className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-mono text-white/80">
-                    Central Home Gateway
+                  <div
+                    className={`text-xs font-mono ${
+                      activeNode.id === 'ai-router-core' ? 'text-[#555555]' : 'text-white/65'
+                    }`}
+                  >
+                    Central Home Gateway · Manufactured in India
                   </div>
-                  <div className="text-lg font-semibold truncate">ARK AI Router Hub</div>
+                  <div className="text-lg font-medium truncate">ARK AI Router Hub</div>
                 </div>
               </div>
-              <span className="text-xs font-mono text-white/80 shrink-0">On-Device AI</span>
+              <span
+                className={`text-xs font-mono shrink-0 ${
+                  activeNode.id === 'ai-router-core' ? 'text-[#555555]' : 'text-white/65'
+                }`}
+              >
+                On-Device AI
+              </span>
             </button>
 
             <div className="border-t border-dashed border-white/15 relative my-1">
-              <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-[#1D1D1F] px-3 text-[11px] font-mono text-[#A1A1A6]">
+              <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-[#1A1A1A] px-3 text-[11px] font-mono text-white/60">
                 Encrypted Local Matter Mesh
               </span>
             </div>
@@ -99,21 +158,35 @@ export const AiRouterMatterSection: React.FC = () => {
                     onClick={() => setSelectedNodeId(node.id)}
                     className={`text-left p-4 rounded-2xl border transition-all duration-150 flex flex-col justify-between gap-3 ${
                       isSelected
-                        ? 'bg-[#0071E3] border-[#0071E3] text-white'
-                        : 'bg-black/40 border-white/10 text-white hover:border-white/25'
+                        ? 'bg-white border-white text-[#111111]'
+                        : 'bg-[#111111] border-white/[0.12] text-white hover:border-white/30'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                          isSelected ? 'bg-[#111111] text-white' : 'bg-white/10 text-white'
+                        }`}
+                      >
                         {NODE_ICONS[node.id]}
                       </div>
-                      <span className="text-[11px] font-mono text-white/75">
+                      <span
+                        className={`text-[11px] font-mono ${
+                          isSelected ? 'text-[#555555]' : 'text-white/60'
+                        }`}
+                      >
                         {node.connectedAgents[0]}
                       </span>
                     </div>
                     <div>
-                      <div className="text-[11px] text-white/70">{node.zone}</div>
-                      <div className="text-sm font-semibold mt-0.5 leading-snug">
+                      <div
+                        className={`text-[11px] ${
+                          isSelected ? 'text-[#555555]' : 'text-white/60'
+                        }`}
+                      >
+                        {node.zone}
+                      </div>
+                      <div className="text-sm font-medium mt-0.5 leading-snug">
                         {node.name}
                       </div>
                     </div>
@@ -121,79 +194,88 @@ export const AiRouterMatterSection: React.FC = () => {
                 );
               })}
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Obsidian Node Spec Card */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#1D1D1F] border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <motion.div
+            variants={bentoItemVariants}
+            className="lg:col-span-5 rounded-3xl bg-[#1A1A1A] border border-white/[0.12] p-6 sm:p-8 flex flex-col justify-between gap-6"
+          >
             <div className="space-y-6">
-              <div className="border-b border-white/10 pb-5 space-y-2">
+              <div className="border-b border-white/[0.12] pb-5 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#2997FF] font-medium">{activeNode.zone}</span>
-                  <span className="font-mono text-[#A1A1A6]">
+                  <span className="text-white/75 font-medium">{activeNode.zone}</span>
+                  <span className="font-mono text-white/55">
                     {activeNode.connectedAgents.join(' · ')}
                   </span>
                 </div>
-                <h3 className="text-2xl font-semibold tracking-tight text-white">
+                <h3 className="text-2xl font-medium tracking-tight text-white">
                   {activeNode.name}
                 </h3>
-                <p className="text-sm text-[#A1A1A6] leading-relaxed">{activeNode.summary}</p>
+                <p className="text-sm text-white/65 leading-relaxed">{activeNode.summary}</p>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <div className="text-xs font-semibold text-white flex items-center gap-1.5">
-                    <Wifi className="w-3.5 h-3.5 text-[#2997FF]" />
+                    <Wifi className="w-3.5 h-3.5 text-white" />
                     <span>What It Provides</span>
                   </div>
-                  <p className="text-sm text-[#A1A1A6] mt-1 leading-relaxed">
+                  <p className="text-sm text-white/65 mt-1 leading-relaxed">
                     {activeNode.whatItProvides}
                   </p>
                 </div>
 
                 <div>
                   <div className="text-xs font-semibold text-white flex items-center gap-1.5">
-                    <Router className="w-3.5 h-3.5 text-[#2997FF]" />
+                    <Router className="w-3.5 h-3.5 text-white" />
                     <span>Matter &amp; AI Router Control</span>
                   </div>
-                  <p className="text-sm text-[#A1A1A6] mt-1 leading-relaxed">
+                  <p className="text-sm text-white/65 mt-1 leading-relaxed">
                     {activeNode.matterRole} {activeNode.aiRouterAdvantage}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex items-start gap-2.5 text-xs text-[#A1A1A6]">
+            <div className="pt-4 border-t border-white/[0.12] flex items-start gap-2.5 text-xs text-white/65">
               <Lock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <span>
                 <span className="text-white font-medium">Privacy Boundary:</span>{' '}
                 {activeNode.privacyRule}
               </span>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Minimal Spec Comparison Bar */}
-        <div className="rounded-3xl bg-[#1D1D1F] border border-white/10 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <motion.div
+          variants={bentoItemVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={bentoViewport}
+          className="rounded-3xl bg-[#1A1A1A] border border-white/[0.12] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8"
+        >
           <div className="space-y-3">
-            <div className="text-sm font-semibold text-[#A1A1A6]">Traditional Home Router</div>
-            <ul className="space-y-2 text-sm text-[#A1A1A6]">
+            <div className="text-sm font-medium text-white/60">Traditional Home Router</div>
+            <ul className="space-y-2 text-sm text-white/60">
               <li className="flex items-center gap-2.5">
-                <X className="w-4 h-4 text-white/40 shrink-0" />
+                <X className="w-4 h-4 text-white/35 shrink-0" />
                 <span>Forwards raw traffic blindly with zero local context</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <X className="w-4 h-4 text-white/40 shrink-0" />
+                <X className="w-4 h-4 text-white/35 shrink-0" />
                 <span>Requires separate manufacturer apps and cloud logins</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <X className="w-4 h-4 text-white/40 shrink-0" />
+                <X className="w-4 h-4 text-white/35 shrink-0" />
                 <span>Automations break whenever internet connectivity drops</span>
               </li>
             </ul>
           </div>
-          <div className="space-y-3 md:border-l md:border-white/10 md:pl-8">
-            <div className="text-sm font-semibold text-[#2997FF]">ARK AI Router</div>
-            <ul className="space-y-2 text-sm text-white">
+          <div className="space-y-3 md:border-l md:border-white/[0.12] md:pl-8">
+            <div className="text-sm font-semibold text-white">ARK AI Router</div>
+            <ul className="space-y-2 text-sm text-white/90">
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Runs on-device AI inference and redacts PII/PHI locally</span>
@@ -208,7 +290,7 @@ export const AiRouterMatterSection: React.FC = () => {
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -5,7 +5,6 @@ import {
   FileText,
   Layers,
   Scale,
-  Shield,
   TerminalSquare,
 } from 'lucide-react';
 import { AuditRecord, SectorId, getSectorById } from '../data/arkRegistry';
@@ -73,13 +72,20 @@ export const OperatorConsoleView: React.FC<OperatorConsoleViewProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
-        <div className="px-5 h-16 border-b border-slate-200 flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded bg-slate-900 text-white flex items-center justify-center">
-            <Shield className="w-4 h-4" />
+    <div className="min-h-screen flex bg-[#F5F5F7] text-[#111111]">
+      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 bg-white border-r border-black/[0.08] sticky top-0 h-screen">
+        <div className="px-4 h-16 border-b border-black/[0.08] flex items-center justify-between gap-2 bg-white">
+          <div className="h-10 w-24 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/assets/aistudio/ark-logo_058ba306.svg"
+              alt="ARK Innovative"
+              referrerPolicy="no-referrer"
+              className="w-[200px] h-[100px] max-w-none shrink-0"
+            />
           </div>
-          <span className="font-display font-bold text-sm text-slate-900">ARK Operator Console</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#555555]">
+            Console
+          </span>
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
@@ -91,7 +97,7 @@ export const OperatorConsoleView: React.FC<OperatorConsoleViewProps> = ({
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                  isActive ? 'bg-[#111111] text-white' : 'text-[#555555] hover:bg-[#F5F5F7] hover:text-[#111111]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 truncate">
